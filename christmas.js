@@ -31,4 +31,24 @@
   giftPhoto.addEventListener("error", function () {
     giftPhoto.hidden = true;
   });
+
+  // Keep the page hidden until every picture has loaded (or failed), max 10 s.
+  var images = Array.prototype.slice.call(document.images);
+  var pending = images.length;
+  function done() {
+    document.body.classList.remove("loading");
+  }
+  function imageReady() {
+    pending--;
+    if (pending <= 0) done();
+  }
+  images.forEach(function (img) {
+    if (img.complete) {
+      imageReady();
+    } else {
+      img.addEventListener("load", imageReady);
+      img.addEventListener("error", imageReady);
+    }
+  });
+  setTimeout(done, 10000);
 })();
